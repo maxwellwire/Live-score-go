@@ -22,9 +22,7 @@ export default async function handler(req, res) {
 }
 
 export async function loadMatch(pathSport, league, eventId) {
-  const json = await getJson(
-    `https://site.api.espn.com/apis/site/v2/sports/${pathSport}/${league}/summary?event=${eventId}`,
-  );
+  const json = await getJson(`https://site.api.espn.com/apis/site/v2/sports/${pathSport}/${league}/summary?event=${eventId}`);
   if (!json) return null;
   const rosters = json.rosters || [];
   const homeRoster = rosters.find((row) => row.homeAway === "home");
@@ -52,15 +50,9 @@ function mapXi(roster) {
     players: rows.slice(0, 18).map((row) => ({
       name: row.athlete?.displayName || "Player",
       number: row.jersey || "",
-      position: positionOf(row),
+      position: typeof row.position === "string" && row.position ? row.position : row.position?.abbreviation || (row.starter ? "XI" : "SUB"),
     })),
   };
-}
-
-function positionOf(row) {
-  if (typeof row.position === "string" && row.position) return row.position;
-  if (row.position?.abbreviation) return row.position.abbreviation;
-  return row.starter ? "XI" : "SUB";
 }
 
 function mapH2H(series) {
@@ -72,13 +64,11 @@ function mapH2H(series) {
       if (!home?.team || !away?.team) continue;
       const kick = event.date ? new Date(event.date) : null;
       rows.push({
-        date: kick && !Number.isNaN(kick.getTime())
-          ? new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", day: "2-digit", month: "short", year: "2-digit" }).format(kick)
-          : "",
-        home: home.team.displayName || home.team.abbreviation || "Home",
-        away: away.team.displayName || away.team.abbreviation || "Away",
-        homeScore: num(home.score),
-        awayScore: num(away.score),
+        date: kick && !Number.isNaN(kick.getTime()) ? new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", day: "2-digit", month: "short", year: "2-digit" }).format(kick) : "",
+        home: home.team.displayName || "Home",
+        away: away.team.displayName || "Away",
+        homeScore: Number.parseInt(home.score, 10) || 0,
+        awayScore: Number.parseInt(away.score, 10) || 0,
       });
     }
   }
@@ -108,9 +98,4 @@ function mapTable(standings) {
       points: read("points", "P"),
     };
   });
-}
-
-function num(value) {
-  const n = Number.parseInt(String(value ?? ""), 10);
-  return Number.isFinite(n) ? n : 0;
 }

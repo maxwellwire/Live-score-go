@@ -8,83 +8,81 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" />
     <style>
-      :root {
-        color-scheme: dark;
-        --bg: #090b10;
-        --elevated: #11151c;
-        --fg: #f4f1ea;
-        --muted: #a3adbb;
-        --faint: #8b95a5;
-        --line: rgba(244, 241, 234, 0.12);
-        --live: #ff3344;
-      }
+      :root { color-scheme: dark; --bg: #090b10; --elevated: #11151c; --fg: #f4f1ea; --muted: #a3adbb; --faint: #8b95a5; --line: rgba(244, 241, 234, 0.12); --live: #ff3344; }
+      html.light { color-scheme: light; --bg: #f3f0e8; --elevated: #fffcf8; --fg: #16181d; --muted: #4e5968; --faint: #5c6775; --line: rgba(22, 24, 29, 0.12); --live: #d50f1c; }
       * { box-sizing: border-box; }
       body { margin: 0; background: var(--bg); color: var(--fg); font-family: Outfit, "Segoe UI", sans-serif; }
-      header.bar {
-        position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 12px;
-        padding: 14px 16px; background: rgba(9, 11, 16, 0.92); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px);
-      }
-      .mark { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; background: var(--fg); color: var(--bg); font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 18px; }
-      h1 { margin: 0; font-size: 22px; letter-spacing: -0.03em; }
-      h1 span { color: var(--live); }
-      main { max-width: 760px; margin: 0 auto; padding: 16px 16px 48px; }
-      .meta { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
-      .row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; }
-      button.chip, button.tab, button.back, button.match { font: inherit; cursor: pointer; }
-      button.chip, button.tab, button.back {
-        border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 999px; padding: 8px 12px; font-size: 13px; white-space: nowrap;
-      }
+      header.bar { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 12px; background: color-mix(in srgb, var(--bg) 92%, transparent); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); }
+      .mark { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; background: var(--fg); color: var(--bg); font-family: "Barlow Condensed", sans-serif; font-weight: 700; }
+      .search { flex: 1; min-width: 0; height: 40px; border: 1px solid var(--line); background: var(--elevated); color: var(--fg); border-radius: 10px; padding: 0 12px; font: inherit; font-size: 14px; }
+      .icon { width: 40px; height: 40px; border: 0; background: transparent; color: var(--fg); border-radius: 999px; font: inherit; cursor: pointer; }
+      main { max-width: 760px; margin: 0 auto; padding: 16px 16px 96px; }
+      h1 { margin: 0; font-family: "Barlow Condensed", sans-serif; font-size: 40px; font-weight: 600; }
+      .meta, .empty, .goals { color: var(--muted); font-size: 13px; }
+      .row, .tabs { display: flex; gap: 8px; overflow-x: auto; }
+      button.chip, button.tab, button.back { border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 999px; padding: 8px 12px; font: inherit; font-size: 13px; white-space: nowrap; cursor: pointer; }
       button.chip.on, button.tab.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-      button.back { border-radius: 10px; margin-bottom: 12px; }
-      section { margin-top: 18px; }
-      h2 { margin: 0 0 8px; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
-      .card { background: var(--elevated); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; margin-bottom: 10px; }
-      .league { display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); font-size: 13px; font-weight: 600; }
-      .league span, .faint { color: var(--faint); font-weight: 400; }
-      button.match { display: grid; grid-template-columns: 72px 1fr; gap: 8px; width: 100%; text-align: left; color: inherit; background: transparent; border: 0; border-top: 1px solid var(--line); padding: 10px 12px; }
-      .card button.match:first-of-type { border-top: 0; }
+      .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 95%, transparent); padding-bottom: env(safe-area-inset-bottom); }
+      .nav button { border: 0; background: transparent; color: var(--faint); height: 58px; font: inherit; font-size: 11px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
+      .nav button.on { color: var(--fg); }
+      h2 { margin: 16px 0 8px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+      .card, .panel { background: var(--elevated); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; margin-bottom: 10px; }
+      .panel { padding: 12px 14px; }
+      .league, .item { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 12px; border-bottom: 1px solid var(--line); background: transparent; color: inherit; width: 100%; text-align: left; font: inherit; cursor: pointer; }
+      button.match { display: grid; grid-template-columns: 64px 1fr; gap: 8px; width: 100%; text-align: left; color: inherit; background: transparent; border: 0; border-bottom: 1px solid var(--line); padding: 10px 12px; font: inherit; cursor: pointer; }
       .clock { text-align: center; font-size: 12px; font-weight: 600; color: var(--faint); }
       .clock.live { color: var(--live); }
       .side { display: flex; align-items: center; gap: 8px; min-width: 0; }
       .side + .side { margin-top: 6px; }
       img { width: 22px; height: 22px; object-fit: contain; background: white; border-radius: 99px; }
       .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
-      .score { margin-left: auto; font-family: "Barlow Condensed", sans-serif; font-size: 26px; line-height: 1; font-weight: 600; }
+      .score { margin-left: auto; font-family: "Barlow Condensed", sans-serif; font-size: 26px; line-height: 1; }
       .trail { color: var(--muted); }
-      .goals, .empty { color: var(--muted); font-size: 12px; line-height: 1.4; }
-      .err { color: var(--live); }
-      .hero { text-align: center; padding: 8px 8px 16px; }
-      .big { font-family: "Barlow Condensed", sans-serif; font-size: 56px; line-height: 1; font-weight: 700; }
-      .tabs { display: flex; gap: 8px; overflow-x: auto; margin: 8px 0 12px; }
+      .hero { text-align: center; padding: 16px; }
+      .big { font-family: "Barlow Condensed", sans-serif; font-size: 56px; line-height: 1; }
       .event, .player, .h2h, .table-row { display: grid; gap: 8px; align-items: center; border-top: 1px solid var(--line); padding: 10px 0; font-size: 14px; }
       .event { grid-template-columns: 52px 1fr; }
       .player { grid-template-columns: 28px 1fr auto; }
       .h2h { grid-template-columns: 72px 1fr auto; }
-      .table-row { grid-template-columns: 1fr repeat(5, 28px); font-variant-numeric: tabular-nums; }
-      .bar { display: grid; grid-template-columns: 36px 1fr 36px; gap: 8px; align-items: center; margin: 8px 0; font-size: 13px; }
-      .track { display: grid; grid-template-columns: 1fr 1fr; height: 8px; background: #1a2030; border-radius: 99px; overflow: hidden; }
+      .table-row { grid-template-columns: 1fr repeat(5, 28px); }
+      .goalstrip { display: flex; gap: 8px; overflow-x: auto; }
+      .goal { flex: 0 0 auto; width: 190px; border: 1px solid var(--line); background: var(--elevated); color: inherit; border-radius: 12px; padding: 8px 10px; text-align: left; font: inherit; cursor: pointer; }
+      .sheet { position: fixed; top: 64px; right: 12px; z-index: 5; width: min(100% - 24px, 340px); max-height: 70vh; overflow: auto; background: var(--elevated); border: 1px solid var(--line); border-radius: 16px; padding: 12px; }
+      .barline { display: grid; grid-template-columns: 32px 1fr 32px; gap: 8px; align-items: center; margin: 8px 0; font-size: 13px; }
+      .track { display: grid; grid-template-columns: 1fr 1fr; height: 8px; background: color-mix(in srgb, var(--fg) 8%, transparent); border-radius: 99px; overflow: hidden; }
       .track i { display: block; height: 100%; }
-      .track i.home { background: #f4f1ea; margin-left: auto; }
-      .track i.away { background: #ff3344; }
-      .panel { background: var(--elevated); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; }
+      .track i.home { background: var(--fg); margin-left: auto; }
+      .track i.away { background: var(--live); }
+      .faint { color: var(--faint); }
     </style>
   </head>
   <body>
     <header class="bar">
       <div class="mark">LS</div>
-      <h1>Livescore<span>-go</span></h1>
+      <input id="q" class="search" placeholder="Teams, leagues, players" />
+      <button id="theme" class="icon" type="button" aria-label="Toggle theme">☀</button>
+      <button id="bell" class="icon" type="button" aria-label="Notifications">🔔</button>
     </header>
     <main>
       <p class="meta" id="meta">Loading real scores…</p>
       <div id="app"></div>
     </main>
+    <nav class="nav" aria-label="Primary">
+      <button type="button" data-view="scores">🏆<span>Scores</span></button>
+      <button type="button" data-view="leagues">🏅<span>Leagues</span></button>
+      <button type="button" data-view="favorites">⭐<span>Favorites</span></button>
+      <button type="button" data-view="search">🔍<span>Search</span></button>
+    </nav>
     <script>
-      const SPORT_LABEL = {
-        football: "Football", basketball: "Basketball", tennis: "Tennis",
-        "ice-hockey": "Hockey", "american-football": "NFL", baseball: "Baseball",
+      const SPORT = { football: "Football", basketball: "Basketball", tennis: "Tennis", "ice-hockey": "Hockey", "american-football": "NFL", baseball: "Baseball" };
+      const state = {
+        view: "scores", day: "today", status: "", sport: "", q: "",
+        board: null, open: null, league: "", tab: "Summary", pack: null, packFor: "",
+        theme: localStorage.getItem("lsg-theme") || "dark",
+        favs: JSON.parse(localStorage.getItem("lsg-favs") || "[]"),
+        notices: [], bell: false, seen: {},
       };
-      const state = { day: "today", status: "", sport: "", board: null, open: null, tab: "Summary", pack: null, packFor: "" };
-
+      document.documentElement.classList.toggle("light", state.theme === "light");
       function el(tag, className, text) {
         const node = document.createElement(tag);
         if (className) node.className = className;
@@ -97,6 +95,7 @@
         button.onclick = click;
         return button;
       }
+      function saveFavs() { localStorage.setItem("lsg-favs", JSON.stringify(state.favs)); }
       function goalsOf(match) {
         return (match.events || []).filter((event) => event.type === "goal").map((event) => `${event.player || "Goal"} ${event.clock}`).join(" · ");
       }
@@ -104,34 +103,23 @@
         const value = side === "home" ? match.homeScore : match.awayScore;
         return value === null || value === undefined ? "–" : String(value);
       }
+      function recentGoals(limit = 8) {
+        const rank = (match) => (match.status === "live" ? 0 : match.status === "finished" ? 1 : 2);
+        const rows = [];
+        for (const match of [...(state.board?.matches || [])].sort((a, b) => rank(a) - rank(b))) {
+          for (const event of [...(match.events || [])].reverse()) {
+            if (event.type !== "goal") continue;
+            rows.push({ match, event });
+            if (rows.length >= limit) return rows;
+          }
+        }
+        return rows;
+      }
       function sideRow(name, logo, text, lead) {
         const row = el("div", "side");
-        if (logo) {
-          const img = el("img");
-          img.alt = "";
-          img.src = logo;
-          row.append(img);
-        }
+        if (logo) { const img = el("img"); img.alt = ""; img.src = logo; row.append(img); }
         row.append(el("div", "name", name), el("div", "score" + (lead ? "" : " trail"), text));
         return row;
-      }
-      function filters() {
-        const wrap = el("div");
-        const days = el("div", "row");
-        const statuses = el("div", "row");
-        const sports = el("div", "row");
-        for (const [id, label] of [["today", "Today"], ["yesterday", "Yesterday"], ["tomorrow", "Tomorrow"]]) {
-          days.append(chip(label, state.day === id, () => { state.day = id; render(); }));
-        }
-        const liveCount = (state.board?.matches || []).filter((match) => match.status === "live").length;
-        for (const [id, label] of [["", "All"], ["live", liveCount ? "Live " + liveCount : "Live"], ["upcoming", "Upcoming"], ["finished", "Finished"]]) {
-          statuses.append(chip(label, state.status === id, () => { state.status = id; render(); }));
-        }
-        const used = [...new Set((state.board?.matches || []).map((match) => match.sport))];
-        sports.append(chip("All sports", state.sport === "", () => { state.sport = ""; render(); }));
-        for (const id of used) sports.append(chip(SPORT_LABEL[id] || id, state.sport === id, () => { state.sport = id; render(); }));
-        wrap.append(days, statuses, sports);
-        return wrap;
       }
       function matchButton(match) {
         const button = el("button", "match");
@@ -144,69 +132,156 @@
         );
         const goals = goalsOf(match);
         if (goals) sides.append(el("div", "goals", goals));
+        const star = el("button", "icon", state.favs.includes(match.home) ? "★" : "☆");
+        star.type = "button";
+        star.onclick = (event) => {
+          event.stopPropagation();
+          state.favs = state.favs.includes(match.home) ? state.favs.filter((name) => name !== match.home) : [...state.favs, match.home];
+          saveFavs();
+          render();
+        };
         button.append(clock, sides);
         button.onclick = () => openMatch(match);
-        return button;
+        const wrap = el("div");
+        wrap.style.display = "grid";
+        wrap.style.gridTemplateColumns = "1fr 40px";
+        wrap.append(button, star);
+        return wrap;
       }
-      function listView() {
-        const board = state.board;
-        const root = el("div");
-        root.append(filters());
-        const liveNow = board.matches.filter((match) => match.status === "live" && (!state.sport || match.sport === state.sport));
-        const pool = board.matches.filter((match) => {
+      function filters() {
+        const wrap = el("div");
+        const days = el("div", "row");
+        const statuses = el("div", "row");
+        const sports = el("div", "row");
+        for (const [id, label] of [["today", "Today"], ["yesterday", "Yesterday"], ["tomorrow", "Tomorrow"]]) days.append(chip(label, state.day === id, () => { state.day = id; render(); }));
+        const liveCount = (state.board?.matches || []).filter((match) => match.status === "live").length;
+        for (const [id, label] of [["", "All"], ["live", liveCount ? "Live " + liveCount : "Live"], ["upcoming", "Upcoming"], ["finished", "Finished"]]) statuses.append(chip(label, state.status === id, () => { state.status = id; render(); }));
+        const used = [...new Set((state.board?.matches || []).map((match) => match.sport))];
+        sports.append(chip("All", state.sport === "", () => { state.sport = ""; render(); }));
+        for (const id of used) sports.append(chip(SPORT[id] || id, state.sport === id, () => { state.sport = id; render(); }));
+        wrap.append(days, statuses, sports);
+        return wrap;
+      }
+      function pool() {
+        return (state.board?.matches || []).filter((match) => {
           if (state.sport && match.sport !== state.sport) return false;
           if (state.status === "live") return match.status === "live";
           if (match.day !== state.day && !(state.status === "" && match.status === "live")) return false;
           if (state.status && match.status !== state.status) return false;
           return true;
         });
-        const sections = state.status
-          ? [[state.status[0].toUpperCase() + state.status.slice(1), pool]]
-          : [["Live", liveNow], ["Upcoming", pool.filter((match) => match.status === "upcoming")], ["Finished", pool.filter((match) => match.status === "finished")]];
-        if (!pool.length && !liveNow.length) {
-          root.append(el("p", "empty", "No matches in this filter."));
-          return root;
+      }
+      function grouped(matches) {
+        const root = el("div");
+        const map = new Map();
+        for (const match of matches) {
+          if (!map.has(match.league)) map.set(match.league, []);
+          map.get(match.league).push(match);
         }
-        for (const [title, matches] of sections) {
-          if (!matches.length && title !== "Live") continue;
+        for (const [league, rows] of map) {
+          const card = el("article", "card");
+          const head = el("button", "league");
+          head.type = "button";
+          head.append(el("span", "", league), el("span", "faint", rows[0].country));
+          head.onclick = () => openLeague(league);
+          card.append(head);
+          for (const match of rows) card.append(matchButton(match));
+          root.append(card);
+        }
+        return root;
+      }
+      function scoresView() {
+        const root = el("div");
+        root.append(el("h1", "", "Scores"), filters());
+        const goals = recentGoals(10);
+        if (goals.length) {
+          const strip = el("div", "goalstrip");
+          for (const { match, event } of goals) {
+            const button = el("button", "goal");
+            button.type = "button";
+            button.append(el("div", "", event.clock + " " + (event.player || "Goal")), el("div", "faint", match.home + " " + scoreText(match, "home") + "–" + scoreText(match, "away") + " " + match.away));
+            button.onclick = () => openMatch(match);
+            strip.append(button);
+          }
+          const section = el("section");
+          section.append(el("h2", "", "Latest goals"), strip);
+          root.append(section);
+        }
+        const matches = pool();
+        const liveNow = (state.board?.matches || []).filter((match) => match.status === "live" && (!state.sport || match.sport === state.sport));
+        const sections = state.status
+          ? [[state.status[0].toUpperCase() + state.status.slice(1), matches]]
+          : [["Live", liveNow], ["Upcoming", matches.filter((match) => match.status === "upcoming")], ["Finished", matches.filter((match) => match.status === "finished")]];
+        if (!matches.length && !liveNow.length) root.append(el("p", "empty", "No matches in this filter."));
+        for (const [title, rows] of sections) {
+          if (!rows.length && title !== "Live") continue;
           const section = el("section");
           section.append(el("h2", "", title));
-          if (!matches.length) section.append(el("p", "empty", "Nothing is in play this minute."));
-          const byLeague = new Map();
-          for (const match of matches) {
-            if (!byLeague.has(match.league)) byLeague.set(match.league, []);
-            byLeague.get(match.league).push(match);
-          }
-          for (const [league, rows] of byLeague) {
-            const card = el("article", "card");
-            const head = el("div", "league");
-            head.append(document.createTextNode(league), el("span", "", rows[0].country));
-            card.append(head);
-            for (const match of rows) card.append(matchButton(match));
-            section.append(card);
-          }
+          section.append(rows.length ? grouped(rows) : el("p", "empty", "Nothing is in play this minute."));
           root.append(section);
         }
         return root;
       }
-      function statBars(stats) {
-        const box = el("div");
-        for (const stat of stats) {
-          const max = stat.percent ? 100 : Math.max(stat.home, stat.away, 1);
-          const row = el("div");
-          row.append(el("div", "faint", stat.label));
-          const bar = el("div", "bar");
-          const track = el("div", "track");
-          const home = el("i", "home");
-          const away = el("i", "away");
-          home.style.width = Math.round((stat.home / max) * 100) + "%";
-          away.style.width = Math.round((stat.away / max) * 100) + "%";
-          track.append(home, away);
-          bar.append(el("span", "", String(stat.home)), track, el("span", "", String(stat.away)));
-          row.append(bar);
-          box.append(row);
+      function leaguesView() {
+        const root = el("div");
+        if (state.league) {
+          const back = el("button", "back", "← Leagues");
+          back.type = "button";
+          back.onclick = () => { state.league = ""; render(); };
+          const rows = (state.board?.matches || []).filter((match) => match.league === state.league);
+          root.append(back, el("h1", "", state.league));
+          const tabs = el("div", "tabs");
+          for (const name of ["Table", "Fixtures", "Results"]) tabs.append(chip(name, state.tab === name, () => { state.tab = name; render(); }));
+          root.append(tabs);
+          const panel = el("div", "panel");
+          if (state.tab === "Table") {
+            if (!state.pack?.table?.length) panel.append(el("p", "empty", "Loading table…"));
+            for (const row of state.pack?.table || []) {
+              const line = el("div", "table-row");
+              line.append(el("div", "", row.team), el("div", "faint", String(row.played)), el("div", "faint", String(row.won)), el("div", "faint", String(row.drawn)), el("div", "faint", String(row.lost)), el("div", "", String(row.points)));
+              panel.append(line);
+            }
+          } else {
+            const list = rows.filter((match) => (state.tab === "Results" ? match.status === "finished" : match.status !== "finished"));
+            panel.append(list.length ? grouped(list) : el("p", "empty", "Nothing in this window."));
+          }
+          root.append(panel);
+          return root;
         }
-        return box;
+        root.append(el("h1", "", "Competitions"), el("p", "meta", "Tables, fixtures and results."));
+        const card = el("div", "card");
+        for (const name of [...new Set((state.board?.matches || []).map((match) => match.league))]) {
+          const rows = state.board.matches.filter((match) => match.league === name);
+          const live = rows.filter((match) => match.status === "live").length;
+          const button = el("button", "item");
+          button.type = "button";
+          button.append(el("span", "", name), el("span", "faint", live ? live + " live" : rows.length + " matches"));
+          button.onclick = () => openLeague(name);
+          card.append(button);
+        }
+        root.append(card);
+        return root;
+      }
+      function favoritesView() {
+        const root = el("div");
+        root.append(el("h1", "", "Favorites"), el("p", "meta", "Follow a team with the star on any match."));
+        const rows = (state.board?.matches || []).filter((match) => state.favs.includes(match.home) || state.favs.includes(match.away));
+        if (!state.favs.length) root.append(el("p", "empty", "No favorites yet. Star a team on the scoreboard."));
+        else if (!rows.length) root.append(el("p", "empty", "None of your teams are in this three-day window."));
+        else root.append(grouped(rows));
+        return root;
+      }
+      function searchView() {
+        const root = el("div");
+        root.append(el("h1", "", "Search"));
+        const query = state.q.trim().toLowerCase();
+        if (!query) {
+          root.append(el("p", "empty", "Type a team, league, or scorer in the bar above."));
+          return root;
+        }
+        const hits = (state.board?.matches || []).filter((match) => `${match.home} ${match.away} ${match.league} ${(match.events || []).map((event) => event.player).join(" ")}`.toLowerCase().includes(query)).slice(0, 30);
+        root.append(hits.length ? grouped(hits) : el("p", "empty", "No matches."));
+        return root;
       }
       function detailView() {
         const match = state.open;
@@ -215,27 +290,19 @@
         const back = el("button", "back", "← Scores");
         back.type = "button";
         back.onclick = () => { state.open = null; render(); };
-        root.append(back);
         const hero = el("div", "card");
         const body = el("div", "hero");
         body.append(el("div", "faint", match.league + " · " + match.country));
         body.append(el("div", "big", scoreText(match, "home") + "–" + scoreText(match, "away")));
         body.append(el("div", match.status === "live" ? "clock live" : "clock", match.clock));
-        body.append(el("div", "", match.home + "  vs  " + match.away));
+        body.append(el("div", "", match.home + " vs " + match.away));
         if (match.venue) body.append(el("div", "faint", match.venue));
         hero.append(body);
-        root.append(hero);
         const tabs = el("div", "tabs");
+        for (const name of ["Summary", "Stats", "Lineups", "H2H", "Table"]) tabs.append(chip(name, state.tab === name, () => { state.tab = name; render(); }));
+        const panel = el("div", "panel");
         const events = pack?.events?.length ? pack.events : match.events || [];
         const stats = pack?.stats?.length ? pack.stats : match.stats || [];
-        for (const name of ["Summary", "Stats", "Lineups", "H2H", "Table"]) {
-          const button = el("button", "tab" + (state.tab === name ? " on" : ""), name);
-          button.type = "button";
-          button.onclick = () => { state.tab = name; render(); };
-          tabs.append(button);
-        }
-        root.append(tabs);
-        const panel = el("div", "panel");
         if (!pack && state.tab !== "Summary") panel.append(el("p", "empty", "Loading details…"));
         if (state.tab === "Summary") {
           if (!events.length) panel.append(el("p", "empty", "No events yet."));
@@ -249,7 +316,22 @@
             panel.append(row);
           }
         } else if (state.tab === "Stats" && pack) {
-          panel.append(stats.length ? statBars(stats) : el("p", "empty", "No stats yet."));
+          if (!stats.length) panel.append(el("p", "empty", "No stats yet."));
+          for (const stat of stats) {
+            const max = stat.percent ? 100 : Math.max(stat.home, stat.away, 1);
+            const line = el("div");
+            line.append(el("div", "faint", stat.label));
+            const bar = el("div", "barline");
+            const track = el("div", "track");
+            const home = el("i", "home");
+            const away = el("i", "away");
+            home.style.width = Math.round((stat.home / max) * 100) + "%";
+            away.style.width = Math.round((stat.away / max) * 100) + "%";
+            track.append(home, away);
+            bar.append(el("span", "", String(stat.home)), track, el("span", "", String(stat.away)));
+            line.append(bar);
+            panel.append(line);
+          }
         } else if (state.tab === "Lineups" && pack) {
           for (const xi of [pack.homeXi, pack.awayXi]) {
             if (!xi?.players?.length) continue;
@@ -260,7 +342,6 @@
               panel.append(row);
             }
           }
-          if (!pack.homeXi?.players?.length && !pack.awayXi?.players?.length) panel.append(el("p", "empty", "Lineups are posted closer to kickoff."));
         } else if (state.tab === "H2H" && pack) {
           if (!pack.h2h?.length) panel.append(el("p", "empty", "No recent meetings."));
           for (const row of pack.h2h || []) {
@@ -276,16 +357,47 @@
             panel.append(line);
           }
         }
-        root.append(panel);
+        root.append(back, hero, tabs, panel);
         return root;
       }
+      function bellSheet() {
+        const sheet = el("div", "sheet");
+        sheet.append(el("strong", "", "Alerts"));
+        const close = el("button", "back", "Close");
+        close.type = "button";
+        close.onclick = () => { state.bell = false; render(); };
+        sheet.append(close);
+        if (!state.notices.length) sheet.append(el("p", "empty", "Follow a team, then leave this tab open. Score changes show up here."));
+        for (const notice of state.notices) {
+          const button = el("button", "item");
+          button.type = "button";
+          button.append(el("span", "", notice.title), el("span", "faint", notice.body));
+          button.onclick = () => { state.bell = false; openMatch(notice.match); };
+          sheet.append(button);
+        }
+        sheet.append(el("h2", "", "Latest goals"));
+        for (const { match, event } of recentGoals(8)) {
+          const button = el("button", "item");
+          button.type = "button";
+          button.append(el("span", "", event.clock + " " + (event.player || "Goal")), el("span", "faint", match.home + " " + scoreText(match, "home") + "–" + scoreText(match, "away")));
+          button.onclick = () => { state.bell = false; openMatch(match); };
+          sheet.append(button);
+        }
+        return sheet;
+      }
       function render() {
-        const meta = document.getElementById("meta");
+        document.querySelectorAll(".nav button").forEach((button) => button.classList.toggle("on", button.dataset.view === state.view && !state.open));
+        document.getElementById("meta").textContent = state.open ? state.open.league : (state.board?.liveCount ?? 0) + " live now · tap a match for the full detail";
+        const view = state.open ? detailView() : state.view === "leagues" ? leaguesView() : state.view === "favorites" ? favoritesView() : state.view === "search" ? searchView() : scoresView();
         const app = document.getElementById("app");
-        if (!state.board) return;
-        meta.textContent = state.open ? state.open.league : `${state.board.liveCount} live now · tap a match for the full detail · times in UTC`;
-        meta.className = "meta";
-        app.replaceChildren(state.open ? detailView() : listView());
+        app.replaceChildren(view);
+        if (state.bell) app.prepend(bellSheet());
+      }
+      async function loadPack(id) {
+        const res = await fetch("/api/match?id=" + encodeURIComponent(id));
+        if (!res.ok) throw new Error(String(res.status));
+        state.pack = await res.json();
+        state.packFor = id;
       }
       async function openMatch(match) {
         state.open = match;
@@ -293,32 +405,67 @@
         state.pack = null;
         state.packFor = "";
         render();
-        try {
-          const res = await fetch("/api/match?id=" + encodeURIComponent(match.id));
-          if (!res.ok) throw new Error(String(res.status));
-          state.pack = await res.json();
-          state.packFor = match.id;
-        } catch {
-          state.pack = { events: match.events || [], stats: match.stats || [], homeXi: { players: [] }, awayXi: { players: [] }, h2h: [], table: [] };
-          state.packFor = match.id;
-        }
+        try { await loadPack(match.id); } catch { state.pack = { events: match.events || [], stats: match.stats || [], h2h: [], table: [], homeXi: {}, awayXi: {} }; state.packFor = match.id; }
         if (state.open?.id === match.id) render();
+      }
+      async function openLeague(name) {
+        state.view = "leagues";
+        state.league = name;
+        state.tab = "Table";
+        state.open = null;
+        const sample = (state.board?.matches || []).find((match) => match.league === name && match.status !== "upcoming") || (state.board?.matches || []).find((match) => match.league === name);
+        state.pack = null;
+        state.packFor = "";
+        render();
+        if (!sample) return;
+        try { await loadPack(sample.id); } catch { /* table stays empty */ }
+        if (state.league === name) render();
+      }
+      function watch(board) {
+        const next = {};
+        for (const match of board.matches || []) {
+          const key = match.homeScore + "-" + match.awayScore + "-" + match.status;
+          const old = state.seen[match.id];
+          next[match.id] = key;
+          if (!old || old === key) continue;
+          if (!state.favs.includes(match.home) && !state.favs.includes(match.away)) continue;
+          state.notices.unshift({ title: old.endsWith("upcoming") && match.status === "live" ? "Kickoff" : "Score update", body: match.home + " " + scoreText(match, "home") + "–" + scoreText(match, "away") + " " + match.away, match });
+          state.notices = state.notices.slice(0, 12);
+        }
+        state.seen = next;
       }
       async function refresh() {
         try {
           const res = await fetch("/api/scores");
           if (!res.ok) throw new Error(String(res.status));
-          state.board = await res.json();
-          if (state.open) {
-            const fresh = state.board.matches.find((match) => match.id === state.open.id);
-            if (fresh) state.open = fresh;
-          }
+          const board = await res.json();
+          watch(board);
+          state.board = board;
+          if (state.open) state.open = board.matches.find((match) => match.id === state.open.id) || state.open;
           render();
         } catch {
           document.getElementById("meta").textContent = "Could not load scores.";
-          document.getElementById("meta").className = "meta err";
         }
       }
+      document.getElementById("q").addEventListener("input", (event) => {
+        state.q = event.target.value;
+        state.view = state.q ? "search" : state.view === "search" ? "scores" : state.view;
+        state.open = null;
+        render();
+      });
+      document.getElementById("theme").addEventListener("click", () => {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        localStorage.setItem("lsg-theme", state.theme);
+        document.documentElement.classList.toggle("light", state.theme === "light");
+      });
+      document.getElementById("bell").addEventListener("click", () => { state.bell = !state.bell; render(); });
+      document.querySelectorAll(".nav button").forEach((button) => button.addEventListener("click", () => {
+        state.view = button.dataset.view;
+        state.open = null;
+        state.league = "";
+        state.bell = false;
+        render();
+      }));
       refresh();
       setInterval(refresh, 20000);
     </script>

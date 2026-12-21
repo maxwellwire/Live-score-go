@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Livescore-go</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #090b10;
+        --elevated: #11151c;
+        --subtle: #1a2030;
+        --fg: #f4f1ea;
+        --muted: #a3adbb;
+        --faint: #8b95a5;
+        --line: rgba(244, 241, 234, 0.12);
+        --live: #ff3344;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font-family: Outfit, "Segoe UI", sans-serif;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+        background: rgba(9, 11, 16, 0.92);
+        border-bottom: 1px solid var(--line);
+        backdrop-filter: blur(12px);
+      }
+      .mark {
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        background: var(--fg);
+        color: var(--bg);
+        font-family: "Barlow Condensed", sans-serif;
+        font-weight: 700;
+        font-size: 18px;
+      }
+      h1 { margin: 0; font-size: 22px; letter-spacing: -0.03em; }
+      h1 span { color: var(--live); }
+      main { max-width: 760px; margin: 0 auto; padding: 16px 16px 48px; }
+      .meta { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
+      .row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; }
+      button {
+        border: 1px solid var(--line);
+        background: transparent;
+        color: var(--muted);
+        border-radius: 999px;
+        padding: 8px 12px;
+        font: inherit;
+        font-size: 13px;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      button.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+      .live-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 99px;
+        background: var(--live);
+        box-shadow: 0 0 0 0 rgba(255, 51, 68, 0.7);
+        animation: pulse 1.4s infinite;
+        display: inline-block;
+      }
+      @keyframes pulse {
+        70% { box-shadow: 0 0 0 6px transparent; }
+        100% { box-shadow: 0 0 0 0 transparent; }
+      }
+      section { margin-top: 18px; }
+      h2 { margin: 0 0 8px; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+      .card {
+        background: var(--elevated);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        overflow: hidden;
+        margin-bottom: 10px;
+      }
+      .league {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--line);
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .league span { color: var(--faint); font-weight: 400; }
+      .match {
+        display: grid;
+        grid-template-columns: 72px 1fr;
+        gap: 8px;
+        padding: 10px 12px;
+        border-top: 1px solid var(--line);
+      }
+      .card .match:first-of-type { border-top: 0; }
+      .clock { text-align: center; font-size: 12px; font-weight: 600; color: var(--faint); }
+      .clock.live { color: var(--live); }
+      .side { display: flex; align-items: center; gap: 8px; min-width: 0; }
+      .side + .side { margin-top: 6px; }
+      img { width: 22px; height: 22px; object-fit: contain; background: white; border-radius: 99px; }
+      .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+      .score {
+        margin-left: auto;
+        font-family: "Barlow Condensed", sans-serif;
+        font-size: 26px;
+        line-height: 1;
+        font-weight: 600;
+      }
+      .lead { color: var(--fg); }
+      .trail { color: var(--muted); }
+      .empty { color: var(--muted); font-size: 14px; }
+      .err { color: var(--live); }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="mark">LS</div>
+      <h1>Livescore<span>-go</span></h1>
+    </header>
+    <main>
+      <p class="meta" id="meta">Loading real scores…</p>
+      <div class="row" id="days"></div>
+      <div class="row" id="statuses"></div>
+      <div class="row" id="sports"></div>
+      <div id="list"></div>
+    </main>
+    <script>
+      const SPORT_LABEL = {
+        football: "Football",
+        basketball: "Basketball",
+        tennis: "Tennis",
+        "ice-hockey": "Hockey",
+        "american-football": "NFL",
+        baseball: "Baseball",
+      };
+      const state = { day: "today", status: "", sport: "", board: null };
+
+      function chip(label, on, click) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label;
+        button.className = on ? "on" : "";
+        button.onclick = click;
+        return button;
+      }
+
+      function renderFilters() {
+        const days = document.getElementById("days");
+        const statuses = document.getElementById("statuses");
+        const sports = document.getElementById("sports");
+        days.replaceChildren(
+          ...[
+            ["today", "Today"],
+            ["yesterday", "Yesterday"],
+            ["tomorrow", "Tomorrow"],
+          ].map(([id, label]) => chip(label, state.day === id, () => { state.day = id; render(); })),
+        );
+        const liveCount = (state.board?.matches || []).filter((match) => match.status === "live").length;
+        statuses.replaceChildren(
+          ...[
+            ["", "All"],
+            ["live", liveCount ? `Live ${liveCount}` : "Live"],
+            ["upcoming", "Upcoming"],
+            ["finished", "Finished"],
+          ].map(([id, label]) => chip(label, state.status === id, () => { state.status = id; render(); })),
+        );
+        const used = [...new Set((state.board?.matches || []).map((match) => match.sport))];
+        sports.replaceChildren(
+          chip("All sports", state.sport === "", () => { state.sport = ""; render(); }),
+          ...used.map((id) => chip(SPORT_LABEL[id] || id, state.sport === id, () => { state.sport = id; render(); })),
+        );
+      }
+
+      function scoreText(match, side) {
+        const value = side === "home" ? match.homeScore : match.awayScore;
+        return value === null || value === undefined ? "–" : String(value);
+      }
+
+      function sideRow(name, logo, text, lead) {
+        const row = document.createElement("div");
+        row.className = "side";
+        if (logo) {
+          const img = document.createElement("img");
+          img.alt = "";
+          img.src = logo;
+          row.append(img);
+        }
+        const label = document.createElement("div");
+        label.className = "name";
+        label.textContent = name;
+        const score = document.createElement("div");
+        score.className = `score ${lead ? "lead" : "trail"}`;
+        score.textContent = text;
+        row.append(label, score);
+        return row;
+      }
+
+      function render() {
+        renderFilters();
+        const board = state.board;
+        const meta = document.getElementById("meta");
+        const list = document.getElementById("list");
+        if (!board) return;
+        const liveNow = board.matches.filter((match) => match.status === "live" && (!state.sport || match.sport === state.sport));
+        meta.textContent = `${board.liveCount} live now · real matches · times in UTC`;
+        const pool = board.matches.filter((match) => {
+          if (state.sport && match.sport !== state.sport) return false;
+          if (state.status === "live") return match.status === "live";
+          if (match.day !== state.day && !(state.status === "" && match.status === "live")) return false;
+          if (state.status && match.status !== state.status) return false;
+          return true;
+        });
+        list.replaceChildren();
+        const sections = state.status
+          ? [[state.status === "live" ? "Live" : state.status[0].toUpperCase() + state.status.slice(1), pool]]
+          : [
+              ["Live", liveNow],
+              ["Upcoming", pool.filter((match) => match.status === "upcoming")],
+              ["Finished", pool.filter((match) => match.status === "finished")],
+            ];
+        if (!pool.length && !liveNow.length) {
+          const p = document.createElement("p");
+          p.className = "empty";
+          p.textContent = "No matches in this filter.";
+          list.append(p);
+          return;
+        }
+        for (const [title, matches] of sections) {
+          if (!matches.length && title !== "Live") continue;
+          const section = document.createElement("section");
+          const h2 = document.createElement("h2");
+          h2.textContent = title;
+          section.append(h2);
+          if (!matches.length) {
+            const p = document.createElement("p");
+            p.className = "empty";
+            p.textContent = "Nothing is in play this minute.";
+            section.append(p);
+          }
+          const byLeague = new Map();
+          for (const match of matches) {
+            const key = match.league;
+            if (!byLeague.has(key)) byLeague.set(key, []);
+            byLeague.get(key).push(match);
+          }
+          for (const [league, rows] of byLeague) {
+            const card = document.createElement("article");
+            card.className = "card";
+            const head = document.createElement("div");
+            head.className = "league";
+            head.innerHTML = `${league}<span>${rows[0].country}</span>`;
+            card.append(head);
+            for (const match of rows) {
+              const homeLead = match.homeScore > match.awayScore;
+              const awayLead = match.awayScore > match.homeScore;
+              const block = document.createElement("div");
+              block.className = "match";
+              const clock = document.createElement("div");
+              clock.className = `clock${match.status === "live" ? " live" : ""}`;
+              clock.innerHTML = match.status === "live" ? `<span class="live-dot"></span><div>${match.clock}</div>` : match.clock;
+              const sides = document.createElement("div");
+              sides.append(
+                sideRow(match.home, match.homeLogo, scoreText(match, "home"), homeLead),
+                sideRow(match.away, match.awayLogo, scoreText(match, "away"), awayLead),
+              );
+              block.append(clock, sides);
+              card.append(block);
+            }
+            section.append(card);
+          }
+          list.append(section);
+        }
+      }
+
+      async function refresh() {
+        try {
+          const res = await fetch("/api/scores");
+          if (!res.ok) throw new Error(String(res.status));
+          state.board = await res.json();
+          render();
+        } catch (error) {
+          document.getElementById("meta").textContent = "Could not load scores. On Vercel this calls /api/scores.";
+          document.getElementById("meta").className = "meta err";
+        }
+      }
+      refresh();
+      setInterval(refresh, 20000);
+    </script>
+  </body>
+</html>

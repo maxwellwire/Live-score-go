@@ -139,15 +139,14 @@ function mapEvent(feed, event) {
 
 export function mapEvents(details, homeId, awayId) {
   const out = [];
-  (details || []).forEach((row, index) => {
+  (details || []).forEach((row) => {
     const text = row.type?.text || "";
     const type = eventType(text, row);
     if (!type || type === "period") return;
     const teamId = row.team?.id ? String(row.team.id) : "";
     const player = row.athletesInvolved?.[0]?.displayName || row.participants?.[0]?.athlete?.displayName || "";
-    const clock = row.clock?.displayValue || "–";
     out.push({
-      clock,
+      clock: row.clock?.displayValue || "–",
       type,
       side: teamId && teamId === homeId ? "home" : teamId && teamId === awayId ? "away" : "",
       player,
@@ -227,21 +226,11 @@ function dayKey(kick) {
 }
 
 function timeLabel(kick) {
-  return new Intl.DateTimeFormat("en-GB", {
-    timeZone: "UTC",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).format(kick);
+  return new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(kick);
 }
 
 function espnDates() {
-  const fmt = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/New_York",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  });
+  const fmt = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" });
   return [-1, 0, 1].map((offset) => fmt.format(new Date(Date.now() + offset * 86400000)).replaceAll("-", ""));
 }
 

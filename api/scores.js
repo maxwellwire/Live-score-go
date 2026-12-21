@@ -33,14 +33,24 @@ const FEEDS = [
   ["tennis", "tennis", "wta", "WTA", "World", 31],
 ];
 
+const STATS = [
+  ["possessionPct", "Possession", true],
+  ["totalShots", "Shots", false],
+  ["shotsOnTarget", "Shots on target", false],
+  ["wonCorners", "Corners", false],
+  ["foulsCommitted", "Fouls", false],
+  ["offsides", "Offsides", false],
+  ["saves", "Saves", false],
+  ["yellowCards", "Yellow cards", false],
+];
+
 let cache = null;
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "s-maxage=15, stale-while-revalidate=30");
   try {
-    const board = await loadBoard();
-    res.status(200).json(board);
-  } catch (error) {
+    res.status(200).json(await loadBoard());
+  } catch {
     if (cache) {
       res.status(200).json(cache.board);
       return;
@@ -104,7 +114,6 @@ function mapEvent(feed, event) {
   const short = event.status?.type?.shortDetail ?? "";
   const display = event.status?.displayClock ?? "";
   const name = event.status?.type?.name ?? "";
-  const clock = clockLabel(status, kick, name, short, display);
   return {
     id: `${feed[1]}__${feed[2]}__${event.id}`,
     sport: feed[0],
@@ -113,7 +122,7 @@ function mapEvent(feed, event) {
     priority: feed[5],
     status,
     day: status === "live" ? "today" : dayKey(kick),
-    clock,
+    clock: clockLabel(status, kick, name, short, display),
     kickoff: timeLabel(kick),
     iso: event.date,
     home: home.team.displayName || home.team.shortDisplayName || "Home",
@@ -123,7 +132,58 @@ function mapEvent(feed, event) {
     homeScore: status === "upcoming" ? null : num(home.score),
     awayScore: status === "upcoming" ? null : num(away.score),
     venue: comp?.venue?.fullName || "",
+    events: mapEvents(comp?.details, String(home.team.id), String(away.team.id)),
+    stats: mapStats(home.statistics, away.statistics),
   };
+}
+
+export function mapEvents(details, homeId, awayId) {
+  const out = [];
+  (details || []).forEach((row, index) => {
+    const text = row.type?.text || "";
+    const type = eventType(text, row);
+    if (!type || type === "period") return;
+    const teamId = row.team?.id ? String(row.team.id) : "";
+    const player = row.athletesInvolved?.[0]?.displayName || row.participants?.[0]?.athlete?.displayName || "";
+    const clock = row.clock?.displayValue || "–";
+    out.push({
+      clock,
+      type,
+      side: teamId && teamId === homeId ? "home" : teamId && teamId === awayId ? "away" : "",
+      player,
+      detail: [text, row.penaltyKick ? "Penalty" : "", row.ownGoal ? "Own goal" : ""].filter(Boolean).join(" · "),
+    });
+  });
+  return out;
+}
+
+function eventType(text, row) {
+  const t = text.toLowerCase();
+  if (row.scoringPlay || t.includes("goal") || t.includes("try")) return "goal";
+  if (row.redCard || row.yellowCard || t.includes("card")) return "card";
+  if (t.includes("sub")) return "sub";
+  if (t.includes("var")) return "var";
+  if (t.includes("end of") || t.includes("half") || t.includes("kickoff") || t.includes("full")) return "period";
+  return "";
+}
+
+export function mapStats(home, away) {
+  const stats = [];
+  for (const [name, label, percent] of STATS) {
+    const h = statNum(home, name);
+    const a = statNum(away, name);
+    if (!h && !a) continue;
+    stats.push({ label, home: h, away: a, percent });
+  }
+  return stats;
+}
+
+function statNum(stats, name) {
+  const hit = (stats || []).find((stat) => stat.name === name || stat.abbreviation === name);
+  if (!hit) return 0;
+  const raw = hit.value ?? hit.displayValue;
+  const n = typeof raw === "number" ? raw : Number.parseFloat(String(raw).replace(/[^\d.-]/g, ""));
+  return Number.isFinite(n) ? n : 0;
 }
 
 function clockLabel(status, kick, typeName, short, display) {
@@ -185,7 +245,7 @@ function espnDates() {
   return [-1, 0, 1].map((offset) => fmt.format(new Date(Date.now() + offset * 86400000)).replaceAll("-", ""));
 }
 
-async function getJson(url) {
+export async function getJson(url) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 8000);
   try {
